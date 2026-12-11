@@ -49,7 +49,6 @@ ${PKGMGR} easyeffects
 
 # Install file manager and customization tools
 ${PKGMGR} nautilus
-${PKGMGR} nautilus-renamer
 ${PKGMGR} nautilus-open-any-terminal
 ${PKGMGR} code-nautilus-git
 

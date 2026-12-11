@@ -144,7 +144,7 @@ ensure_tty_boot_without_gdm() {
         sudo pacman -S --needed --noconfirm git base-devel rust cargo
         git clone https://aur.archlinux.org/paru.git && cd paru && makepkg -si --noconfirm && cd ..
         # Packages that require AUR helper
-        paru -S nvtop-git --noconfirm
+        sudo pacman -S --needed nvtop --noconfirm
         paru -S lnav --noconfirm
         # Add Flatpak
         echo "# Installing Flatpak..."
@@ -155,7 +155,9 @@ ensure_tty_boot_without_gdm() {
 
 # Installing more Depends
     echo "# Installing more dependencies..."
-    paru -S multitail jump-bin --noconfirm
+    # multitail is AUR-only now; jump-bin's release binary no longer matches
+    # its checksum, so jump builds from source
+    paru -S multitail jump --noconfirm
     paru -S bluetuith --noconfirm
     paru -S dconf --noconfirm
     paru -S cpio cmake meson --noconfirm
@@ -167,7 +169,7 @@ ensure_tty_boot_without_gdm() {
     paru -S npm --noconfirm
     paru -S nautilus-open-any-terminal --noconfirm
     paru -S proton-vpn-gtk-app --noconfirm
-    paru -S nvtop-git --noconfirm
+    sudo pacman -S --needed nvtop --noconfirm
     paru -S lnav --noconfirm
     sudo flatpak install --system flathub net.waterfox.waterfox -y
     sudo flatpak install --system flathub md.obsidian.Obsidian -y

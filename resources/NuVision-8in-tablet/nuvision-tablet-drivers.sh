@@ -8,11 +8,12 @@ cd "$(dirname "$0")"
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
 TARGET_USER="${SUDO_USER:-}"
 
-# Packages
-    pacman -S --needed --noconfirm linux-firmware broadcom-wl-dkms
+# Packages. WiFi is the in-kernel brcmfmac (SDIO); broadcom-wl is for PCIe
+# Broadcom cards, so it isn't installed here.
+    pacman -S --needed --noconfirm linux-firmware
     pacman -S --needed --noconfirm bluez bluez-utils
     pacman -S --needed --noconfirm sof-firmware alsa-utils
-    pacman -S --needed --noconfirm iw wireless-regdb
+    pacman -S --needed --noconfirm iw wireless-regdb iio-sensor-proxy
 
 # WiFi/Bluetooth firmware (incl. coex-enabled NVRAM) and audio firmware
     cp wifi-bluetooth-drivers/* /lib/firmware/brcm/
@@ -44,7 +45,7 @@ TARGET_USER="${SUDO_USER:-}"
              "commands from the README as your user." >&2
     fi
 
-# Restart Bluetooth service
+# Restart Bluetooth service (BT is on-board UART via hci_uart, not USB)
     systemctl restart bluetooth
 
 # Touchscreen/accelerometer: hwdb file with correct mount matrix
