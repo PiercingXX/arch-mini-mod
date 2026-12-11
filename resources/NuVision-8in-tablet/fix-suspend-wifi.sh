@@ -14,6 +14,7 @@ set -euo pipefail
 
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
 
+install -d /usr/lib/systemd/system-sleep
 tee /usr/lib/systemd/system-sleep/brcmfmac-reload.sh >/dev/null <<'EOF'
 #!/bin/bash
 # The BCM43430a0 SDIO WiFi fails to resume from s2idle (err -110);

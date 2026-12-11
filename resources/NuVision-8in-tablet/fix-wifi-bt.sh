@@ -24,6 +24,7 @@ options brcmfmac roamoff=1
 EOF
 
 # 2. Disable WiFi powersave in NetworkManager
+install -d /etc/NetworkManager/conf.d
 tee /etc/NetworkManager/conf.d/wifi-powersave-off.conf >/dev/null <<'EOF'
 [connection]
 wifi.powersave = 2

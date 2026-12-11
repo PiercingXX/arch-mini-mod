@@ -55,7 +55,6 @@ echo "Installing terminal and file tools..."
 ${PKGMGR} kitty
 ${PKGMGR} tmux
 ${PKGMGR} nautilus
-${PKGMGR} nautilus-renamer
 ${PKGMGR} nautilus-open-any-terminal
 ${PKGMGR} code-nautilus-git
 

@@ -1,15 +1,23 @@
 # NuVision 8" Tablet Drivers & Scripts
 
-Enable WiFi, Bluetooth, and audio support for NuVision 8" tablets on Arch Linux and similar distros.
+WiFi, Bluetooth, audio, backlight and auto-rotation fixes for the NuVision 8"
+tablet (OEM board: TMAX TM800W610L, Atom x5-Z8300 Cherry Trail) on Arch Linux.
 
 ---
 
 ## 📦 What This Does
 
-- Provides scripts and drivers for WiFi, Bluetooth, and audio hardware
-- Includes startup scripts and desktop entry for automatic WiFi initialization
-- Contains firmware files for Broadcom WiFi/Bluetooth chips
-- Designed for use with Arch Linux (may work with other distros with minor tweaks)
+| Problem | Fix |
+|---|---|
+| WiFi needs board NVRAM | `brcmfmac43430a0-sdio.TMAX-TM800W610L.txt` (US country code + BT coexistence), also installed as the generic `brcmfmac43430a0-sdio.txt` |
+| Random WiFi drops | `options brcmfmac roamoff=1`: the 2017 43430a0 firmware's roaming crashes `brcmf_bss_roaming_done` |
+| WiFi latency spikes | NetworkManager `wifi.powersave = 2` |
+| Bluetooth stutter | `btc_mode=1` coexistence params in the NVRAM |
+| Suspend kills WiFi / crashes kernel | sleep targets masked, GDM/GNOME idle-suspend off, plus a `system-sleep` hook that reloads `brcmfmac` if it's ever re-enabled |
+| No brightness control | `pwm-lpss pwm-lpss-platform` in the initramfs so the DSI backlight probes before i915 |
+| Upside-down auto-rotate | hwdb mount matrix for the `KIOX000A` accelerometer, plus `iio-sensor-proxy` |
+| Missing regulatory db | `wireless-regdb` |
+| No audio | Intel SST firmware + `sof-firmware` |
 
 ---
 
@@ -25,19 +33,6 @@ This installs the firmware, audio, and touchscreen/sensor support **and applies
 every fix documented below** (WiFi stability, suspend disable, backlight,
 auto-rotation). The individual `fix-*.sh` scripts remain for applying a single
 fix to an already-installed system.
-
-> `wifi-startup.sh` / `wifi-startup.desktop` are deprecated — they were a
-> login-time driver-reload hack that the WiFi fixes below make unnecessary.
-
----
-
-## 🛠️ Usage
-
-1. Make sure your system uses **systemd** and supports autostart desktop entries.
-2. Run the installer as **root** (or use the manual steps above).
-3. Reboot your system.
-4. Test WiFi, Bluetooth, and audio functionality.
-5. If WiFi does not start automatically, check the desktop entry and script permissions.
 
 ---
 
@@ -130,10 +125,13 @@ Reboot and confirm `/sys/class/backlight/intel_backlight` exists.
 ## 📝 Notes & Troubleshooting
 
 - `nuvision-tablet-drivers.sh` must be run with `sudo` (it does **not** escalate privileges itself).
-- Firmware files are for Broadcom chips commonly found in NuVision tablets. If your hardware differs, you may need other firmware.
-- For audio issues, check the `audio-drivers` folder for additional firmware or configuration scripts.
-- If WiFi or Bluetooth does not work, verify that the correct firmware files are present in `/lib/firmware/` and that your kernel supports the device.
-- For autostart issues, ensure `wifi-startup.desktop` is in the correct autostart directory and references the correct script path.
+- WiFi uses the in-kernel `brcmfmac` driver (SDIO). Don't install `broadcom-wl`;
+  it's for PCIe Broadcom cards.
+- Bluetooth is on the on-board UART (`hci_uart`), not USB, so reloading `btusb` does nothing.
+- The kernel loads `brcm/brcmfmac43430a0-sdio.TMAX-TM800W610L.txt` first (matched
+  from DMI), then falls back to `brcmfmac43430a0-sdio.txt`. Both hold the same NVRAM.
+- Check what firmware loaded: `journalctl -k -b | grep brcmfmac`
+- Check backlight: `/sys/class/backlight/intel_backlight` should exist.
 
 ---
 
